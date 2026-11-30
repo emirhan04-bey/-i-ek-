@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sevgi 🌸</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(180deg, #1b0b24 0%, #2d1238 48%, #13091a 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #fff;
+    user-select: none;
+  }
+
+  canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+  }
+
+  .ground {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 26px;
+    background: linear-gradient(180deg, rgba(46, 125, 91, 0.35), rgba(16, 54, 38, 0.85));
+    border-top: 1px solid rgba(134, 239, 172, 0.25);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .wrapper {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 18px 44px;
+    pointer-events: none;
+  }
+
+  .panel {
+    pointer-events: auto;
+    width: 100%;
+    max-width: 390px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 205, 228, 0.25);
+    border-radius: 28px;
+    padding: 22px 20px;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.5);
+    text-align: center;
+  }
+
+  .top-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 117, 160, 0.2);
+    color: #ffd6e6;
+    border: 1px solid rgba(255, 165, 200, 0.3);
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: 34px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff, #ff9ebb, #ffd166);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 14px;
+  }
+
+  .timer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .time-box {
+    background: rgba(15, 6, 22, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 9px 4px;
+  }
+
+  .time-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffd166;
+    display: block;
+  }
+
+  .time-lbl {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: rgba(255, 230, 242, 0.7);
+  }
+
+  .reason-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    padding: 13px 14px;
+    min-height: 70px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  .reason-label {
+    font-size: 11px;
+    color: #ff9ebb;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  #reasonText {
+    font-size: 15px;
+    line-height: 1.45;
+    color: #fff5f9;
+  }
+
+  .letter-toggle {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 215, 130, 0.38);
+    background: linear-gradient(135deg, rgba(255, 209, 102, 0.2), rgba(255, 117, 160, 0.2));
+    color: #ffe8a3;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+
+  .letter-body {
+    display: none;
+    text-align: left;
+    background: rgba(14, 5, 20, 0.65);
+    border: 1px solid rgba(255, 215, 130, 0.28);
+    border-radius: 16px;
+    padding: 13px 14px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #ffeef5;
+    margin-bottom: 12px;
+  }
+
+  .letter-body.open {
+    display: block;
+    animation: fadeSlide 0.28s ease;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .action-btn {
+    border: none;
+    border-radius: 15px;
+    padding: 12px 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  .action-btn:active {
+    transform: scale(0.95);
+  }
+
+  .btn-rose {
+    background: linear-gradient(135deg, #ff4d8d, #ff85a1);
+    color: #fff;
+  }
+
+  .btn-gold {
+    background: rgba(255, 255, 255, 0.13);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .tip {
+    margin-top: 11px;
+    font-size: 11.5px;
+    color: rgba(255, 225, 238, 0.6);
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<div class="ground"></div>
+
+<div class="wrapper">
+  <div class="panel">
+    <div class="top-tag">Sevgi İçin Özel Bahçe</div>
+    <h1>Sevgi</h1>
+
+    <div class="timer-grid">
+      <div class="time-box"><span class="time-val" id="days">0</span><span class="time-lbl">Gün</span></div>
+      <div class="time-box"><span class="time-val" id="hours">00</span><span class="time-lbl">Saat</span></div>
+      <div class="time-box"><span class="time-val" id="mins">00</span><span class="time-lbl">Dakika</span></div>
+      <div class="time-box"><span class="time-val" id="secs">00</span><span class="time-lbl">Saniye</span></div>
+    </div>
+
+    <div class="reason-box">
+      <div class="reason-label">Seni sevmem için bir neden #1</div>
+      <div id="reasonText">Yanındayken zamanın nasıl geçtiğini hiç anlamamam.</div>
+    </div>
+
+    <button class="letter-toggle" id="letterBtn">💌 Sevgi'ye Küçük Mektubu Aç / Kapat</button>
+    <div class="letter-body" id="letterBox">
+      Sevgilim Sevgi,<br><br>
+      Ekrana her dokunduğunda açan bu çiçekler gibi hayatıma da hep renk ve huzur katıyorsun. İyi ki varsın, iyi ki yollarımız kesişmiş. Seni çok seviyorum. 🌸
+    </div>
+
+    <div class="btn-row">
+      <button class="action-btn btn-rose" id="reasonBtn">Yeni Neden ✨</button>
+      <button class="action-btn btn-gold" id="burstBtn">Konfeti Yağdır 🎉</button>
+    </div>
+
+    <div class="tip">Boş alanlara dokundukça yeni çiçekler açar</div>
+  </div>
+</div>
+
+<script>
+// İstersen aşağıdaki başlangıç tarihini kendi tarihinize göre değiştir (YYYY-MM-DDTHH:MM:SS)
+const START_DATE = new Date('2026-01-01T00:00:00');
+
+const reasons = [
+  "Yanındayken zamanın nasıl geçtiğini hiç anlamamam.",
+  "Gülümseyince etrafındaki her şeyin yumuşaması.",
+  "En sıradan sohbetleri bile özel kılman.",
+  "Kalbinin güzelliği ve içtenliğin.",
+  "Her koşulda bana iyi hissettirmen."
+];
+
+const petalColors = [
+  ['#ff5d8f', '#ff8fab', '#ffc2d1'],
+  ['#ffd166', '#ffe599', '#f4a261'],
+  ['#c77dff', '#e0aaff', '#f3d5ff'],
+  ['#ff758f', '#ffccd5', '#fff0f3']
+];
+
+const confettiColors = ['#ff5d8f', '#ffd166', '#80ed99', '#72efdd', '#ff9ebb'];
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+let width = 360;
+let height = 740;
+let dpr = 1;
+let tick = 0;
+
+let flowers = [];
+let confetti = [];
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  width = window.innerWidth || 360;
+  height = window.innerHeight || 740;
+  canvas.width = Math.floor(width * dpr);
+  canvas.height = Math.floor(height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function addFlower(x, y) {
+  const groundY = height - 22;
+  const targetY = Math.min(y, groundY - 55);
+  const palette = petalColors[Math.floor(Math.random() * petalColors.length)];
+  flowers.push({
+    x,
+    baseY: groundY,
+    targetY,
+    currentY: groundY,
+    bloom: 0,
+    swayOffset: Math.random() * Math.PI * 2,
+    palette
+  });
+  if (flowers.length > 28) flowers.shift();
+}
+
+function addConfettiBurst(count = 45) {
+  for (let i = 0; i < count; i++) {
+    confetti.push({
+      x: width * 0.5 + (Math.random() - 0.5) * width * 0.8,
+      y: -15 - Math.random() * 60,
+      vx: (Math.random() - 0.5) * 3.5,
+      vy: Math.random() * 2.5 + 2,
+      size: Math.random() * 7 + 5,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.16,
+      color: confettiColors[Math.floor(Math.random() * confettiColors.length)]
+    });
+  }
+}
+
+function drawFlower(f) {
+  f.currentY += (f.targetY - f.currentY) * 0.1;
+  if (Math.abs(f.currentY - f.targetY) < 12) {
+    f.bloom = Math.min(1, f.bloom + 0.05);
+  }
+
+  const sway = Math.sin(tick * 0.035 + f.swayOffset) * 7 * f.bloom;
+  const headX = f.x + sway;
+  const headY = f.currentY;
+
+  // Sap
+  ctx.save();
+  ctx.strokeStyle = '#4ade80';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(f.x, f.baseY);
+  ctx.quadraticCurveTo(f.x + sway * 0.4, (f.baseY + headY) * 0.5, headX, headY);
+  ctx.stroke();
+
+  // Taç yaprakları
+  if (f.bloom > 0.05) {
+    const r = 13 * f.bloom;
+    ctx.translate(headX, headY);
+    for (let i = 0; i < 6; i++) {
+      ctx.save();
+      ctx.rotate((Math.PI / 3) * i);
+      ctx.fillStyle = f.palette[i % f.palette.length];
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 0.75, r * 0.52, r * 0.82, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Orta kısım
+    ctx.fillStyle = '#fff3b0';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawConfetti() {
+  for (let i = confetti.length - 1; i >= 0; i--) {
+    const c = confetti[i];
+    c.x += c.vx;
+    c.y += c.vy;
+    c.rot += c.vRot;
+
+    if (c.y > height + 30) {
+      confetti.splice(i, 1);
+      continue;
+    }
+
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.rot);
+    ctx.fillStyle = c.color;
+    ctx.fillRect(-c.size / 2, -c.size / 3, c.size, c.size * 0.65);
+    ctx.restore();
+  }
+}
+
+function loop() {
+  tick++;
+  ctx.clearRect(0, 0, width, height);
+
+  for (let f of flowers) drawFlower(f);
+  drawConfetti();
+
+  requestAnimationFrame(loop);
+}
+
+// Sayaç
+function updateTimer() {
+  const now = new Date();
+  const diff = Math.max(0, now - START_DATE);
+  const totalSecs = Math.floor(diff / 1000);
+  const days = Math.floor(totalSecs / 86400);
+  const hours = Math.floor((totalSecs % 86400) / 3600);
+  const mins = Math.floor((totalSecs % 3600) / 60);
+  const secs = totalSecs % 60;
+
+  document.getElementById('days').textContent = days;
+  document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+  document.getElementById('mins').textContent = String(mins).padStart(2, '0');
+  document.getElementById('secs').textContent = String(secs).padStart(2, '0');
+}
+
+// UI Olayları
+let rIdx = 0;
+const reasonLabel = document.querySelector('.reason-label');
+const reasonText = document.getElementById('reasonText');
+document.getElementById('reasonBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  rIdx = (rIdx + 1) % reasons.length;
+  reasonLabel.textContent = `Seni sevmem için bir neden #${rIdx + 1}`;
+  reasonText.textContent = reasons[rIdx];
+  addFlower(Math.random() * (width - 60) + 30, height * 0.25 + Math.random() * 140);
+});
+
+document.getElementById('burstBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  addConfettiBurst(50);
+});
+
+const letterBox = document.getElementById('letterBox');
+document.getElementById('letterBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  letterBox.classList.toggle('open');
+});
+
+document.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.panel')) return;
+  addFlower(e.clientX, e.clientY);
+});
+
+resize();
+window.addEventListener('resize', resize);
+updateTimer();
+setInterval(updateTimer, 1000);
+
+// Açılışta birkaç çiçek
+setTimeout(() => addFlower(width * 0.2, height * 0.72), 150);
+setTimeout(() => addFlower(width * 0.8, height * 0.75), 350);
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
